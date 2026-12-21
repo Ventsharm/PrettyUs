@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prettyus-pwa-v5-ventsharm-copyright';
+const CACHE_NAME = 'prettyus-pwa-v6-pastel-theme';
 const BASE = self.registration.scope;
 const FILES = [
   './', 'index.html', 'about.html', 'contact.html', 'submit-avon-order.html',

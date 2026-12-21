@@ -10,9 +10,19 @@
 :root{--purple:#8045cd;--deep:#5a289a;--bg:#f7f3fd;--ink:#292138;--muted:#756b81;--line:#e8dcf5;--max:920px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#f4effc 0%,#fff 60%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:16px;line-height:1.65}
 a{color:#6230a4}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b17bed;outline-offset:3px}
-.site-header{background:linear-gradient(130deg,#7136b9,#a96de8);color:#fff;text-align:center;padding:28px 20px 22px}
-.site-header .brand{color:#fff;text-decoration:none;font-size:clamp(1.7rem,5vw,2.4rem);font-weight:800;letter-spacing:-.05em;line-height:1.2}
-.site-header p{margin:5px 0 0;color:#f6ecff;font-size:.93rem}
+.site-header,.intro-banner{
+  background:linear-gradient(135deg,#deeee6 0%,#d9eaf0 52%,#f2ead9 100%);
+  color:#000;
+  font-family:Georgia,"Times New Roman",serif;
+  text-align:center;
+  text-wrap:balance;
+}
+.site-header{padding:24px 16px 20px;border-bottom:1px solid #5e319e}
+.site-header .brand{color:inherit;text-decoration:none;font-size:clamp(2rem,5vw,2.6rem);font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.site-header p{margin:5px 0 0;font-size:1.05rem;line-height:1.45}
+.intro-banner{padding:clamp(24px,5vw,36px) 18px;border:1px solid #5e319e;border-radius:24px;margin-bottom:24px;box-shadow:0 7px 22px #331f4b0e}
+.intro-banner :is(h1,h2){margin:0 0 10px;font-size:clamp(1.75rem,5vw,2.25rem);letter-spacing:-.02em;line-height:1.15}
+.intro-banner p{margin:0 auto;max-width:58ch;font-size:1.125rem;line-height:1.55}
 .site-nav{background:white;box-shadow:0 5px 18px #422c6211}
 .site-nav .nav-scroll{max-width:1100px;margin:auto;display:flex;justify-content:center;gap:5px;overflow-x:auto;padding:12px 14px;scrollbar-width:thin}
 .site-nav a{display:inline-block;text-decoration:none;color:#5d387c;padding:8px 12px;border-radius:30px;white-space:nowrap;font-size:.88rem;font-weight:650}
@@ -60,9 +70,9 @@ body a:not(.brand):not([href^="mailto:"]){color:#9162bd}
 <body>
 <header class="site-header"><a class="brand" href="index.html">PrettyUs 💜</a><p>Your independent Avon beauty space</p></header>
 <nav aria-label="Main navigation" class="site-nav"><div class="nav-scroll"><a href="index.html">Home</a><a href="https://ventsharm.github.io/My-story/" target="_blank" rel="noopener">About Me</a><a href="submit-avon-order.html">Local order</a><a href="my-avon-journey.html">My Avon journey</a><a aria-current="page" href="building-your-avon-business.html">Business guide</a><a href="avon-representative-guide.html">Rep guide</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://www.ventsharmblogs.co.uk/p/privacy-policy.html">Privacy Policy</a></div></nav>
-<main class="container"><div class="page-heading"><h1>Building Your Avon Business</h1></div><div class="page-content"><div style="text-align:center;background:linear-gradient(135deg,#7b2cbf,#9d4edd);color:#fff;padding:28px 20px;border-radius:24px;margin-bottom:24px;box-shadow:0 8px 24px rgba(0,0,0,.12);">
-<h2 style="margin:0 0 8px 0;">Building Your Avon Business</h2>
-<p style="margin:0;font-size:15px;opacity:.95;">Everything you need to know to start, grow and succeed with your Avon business</p>
+<main class="container"><div class="page-heading"><h1>Building Your Avon Business</h1></div><div class="page-content"><div class="intro-banner">
+<h2>Building Your Avon Business</h2>
+<p>Everything you need to know to start, grow and succeed with your Avon business</p>
 </div><div style="max-width:900px;margin:0 auto;">
 <div style="background:#fff;border:1px solid #eee;border-radius:22px;padding:24px;margin-bottom:18px;box-shadow:0 4px 16px rgba(0,0,0,.05);">
 <p style="text-align:center;"><b>Introduction</b></p>

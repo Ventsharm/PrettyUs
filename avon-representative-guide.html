@@ -55,6 +55,11 @@ a{color:#6230a4}a:focus-visible,button:focus-visible,input:focus-visible,textare
 @media(max-width:660px){.container{margin-top:18px;padding:0 12px}.site-nav .nav-scroll{justify-content:flex-start}.page-heading{padding:17px 18px}.page-content .vertical-menu>a{padding:13px 12px}}
 
 
+/* Keep section headings clear of the top edge when following jump links. */
+.page-content section[id]{scroll-margin-top:16px}
+body::after{content:"";display:block;height:var(--jump-space,0px)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="Icon-192.png">
@@ -81,6 +86,7 @@ body a:not(.brand):not([href^="mailto:"]){color:#9162bd}
 <form name="my_jump" style="text-align:center;margin-bottom:26px;">
 <label for="my_menu" style="display:block;font-weight:bold;margin-bottom:10px;font-size:18px;">Jump to a section</label>
 <select id="my_menu" name="my_menu" onchange="location=this.options[this.selectedIndex].value;" style="width:100%;max-width:520px;border-radius:999px;border:1.5px solid #b7a6d9;font-size:16px;padding:14px 18px;background:#fff;box-sizing:border-box;">
+<option value="" selected disabled hidden>Choose a section</option>
 <option value="#introduction">Introduction</option>
 <option value="#get-started">Get started</option>
 <option value="#pay-avon">How to pay Avon</option>
@@ -317,6 +323,89 @@ body a:not(.brand):not([href^="mailto:"]){color:#9162bd}
 </section>  
 </div></div></main>
 <footer class="site-footer"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://www.ventsharmblogs.co.uk/p/privacy-policy.html">Privacy Policy</a><p>PrettyUs · Independent Avon Representative</p><p class="site-copyright">©️ 2026 Ventsharm</p></footer>
+<script>
+(function () {
+  const menu = document.getElementById('my_menu');
+  const root = document.documentElement;
+  const gap = 16;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let space = 0;
+  let initialVisit = true;
+
+  function sectionFor(hash) {
+    if (!hash || hash.charAt(0) !== '#') return null;
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (_) { return null; }
+    const section = document.getElementById(id);
+    return section && section.matches('.page-content section[id]') ? section : null;
+  }
+
+  // Allow even the final, short section to reach the same top position.
+  // No extra space is added unless the current destination actually needs it.
+  function fitDestination(section) {
+    const docHeight = root.scrollHeight - space;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    const needed = Math.max(0, Math.ceil(top - gap + root.clientHeight - docHeight));
+    if (needed !== space) {
+      space = needed;
+      document.body.style.setProperty('--jump-space', space + 'px');
+    }
+  }
+
+  function align(section, smooth) {
+    fitDestination(section);
+    section.scrollIntoView({
+      block: 'start', inline: 'nearest',
+      behavior: smooth && !reduceMotion.matches ? 'smooth' : 'instant'
+    });
+  }
+
+  menu.onchange = function () {
+    const hash = menu.value;
+    const section = sectionFor(hash);
+    menu.selectedIndex = 0;
+    if (!section) return;
+    initialVisit = false;
+    if (window.location.hash !== hash) history.pushState(null, '', hash);
+    align(section, true);
+  };
+
+  // Direct links and browser Back/Forward use the same exact placement.
+  function followHash() {
+    const section = sectionFor(window.location.hash);
+    if (section) align(section, false);
+    else if (space) {
+      space = 0;
+      document.body.style.removeProperty('--jump-space');
+    }
+  }
+
+  window.addEventListener('hashchange', function () {
+    initialVisit = false;
+    followHash();
+  });
+  const initialHash = window.location.hash;
+  if (sectionFor(initialHash)) {
+    fitDestination(sectionFor(initialHash));
+    window.addEventListener('load', function () {
+      if (initialVisit && window.location.hash === initialHash) followHash();
+    }, { once: true });
+  }
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (eventName) {
+    window.addEventListener(eventName, function () { initialVisit = false; }, { passive: true });
+  });
+
+  // Keep the final section reachable when the viewport changes (e.g. rotation).
+  window.addEventListener('resize', function () {
+    const section = sectionFor(window.location.hash);
+    if (section) {
+      const nearTarget = Math.abs(section.getBoundingClientRect().top - gap) < 48;
+      fitDestination(section);
+      if (nearTarget) align(section, false);
+    }
+  });
+})();
+</script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

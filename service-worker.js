@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prettyus-pwa-v7-jump-links';
+const CACHE_NAME = 'prettyus-pwa-v8-instant-jumps';
 const BASE = self.registration.scope;
 const FILES = [
   './', 'index.html', 'about.html', 'contact.html', 'submit-avon-order.html',

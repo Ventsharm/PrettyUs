@@ -7,7 +7,7 @@
 <link rel="icon" href="Icon-192.png"><style>
 
 :root{--purple:#8045cd;--deep:#5a289a;--bg:#f7f3fd;--ink:#292138;--muted:#756b81;--line:#e8dcf5;--max:920px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#f4effc 0%,#fff 60%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:16px;line-height:1.65}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:linear-gradient(180deg,#f4effc 0%,#fff 60%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:16px;line-height:1.65}
 a{color:#6230a4}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b17bed;outline-offset:3px}
 .site-header,.intro-banner{
   background:linear-gradient(135deg,#deeee6 0%,#d9eaf0 52%,#f2ead9 100%);
@@ -367,7 +367,7 @@ body a:not(.brand):not([href^="mailto:"]){color:#9162bd}
     if (!section) return;
     initialVisit = false;
     if (window.location.hash !== hash) history.pushState(null, '', hash);
-    align(section, true);
+    align(section, false);
   };
 
   // Direct links and browser Back/Forward use the same exact placement.

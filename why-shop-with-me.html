@@ -124,6 +124,7 @@ if ('serviceWorker' in navigator) {
       if (entries.some(entry => entry.isIntersecting)) {
         observer.disconnect();
         started = performance.now();
+        if (source.loading === "lazy") source.loading = "eager";
         ready();
       }
     });

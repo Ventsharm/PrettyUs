@@ -167,4 +167,73 @@ if ('serviceWorker' in navigator) {
   }, { once: true });
 }
 </script>
+<script>
+(() => {
+  function revealPhoto(photo, source = photo) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || !motion.addEventListener || !photo.animate || !window.IntersectionObserver ||
+        !window.ResizeObserver || !CSS.supports('clip-path','circle(0% at center)')) return;
+
+    const closed = {clipPath:'circle(0% at center)'};
+    const cover = photo.animate([closed,closed], {duration:1,fill:'both'});
+    const ring = document.createElement('span');
+    ring.setAttribute('aria-hidden','true');
+    ring.style.cssText = 'position:absolute;pointer-events:none;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid #93757542;border-top-color:#865358;z-index:1';
+    const parent = photo.parentElement;
+    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+    parent.append(ring);
+    ring.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:800,iterations:Infinity});
+    function position() {
+      ring.hidden = !photo.offsetWidth || !photo.offsetHeight;
+      ring.style.left = photo.offsetLeft + photo.offsetWidth / 2 - 17 + 'px';
+      ring.style.top = photo.offsetTop + photo.offsetHeight / 2 - 17 + 'px';
+    }
+    const resize = new ResizeObserver(position);
+    resize.observe(photo);
+    resize.observe(parent);
+    position();
+
+    let timer;
+    let started = null;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        started = performance.now();
+        ready();
+      }
+    });
+    function stop() {
+      clearTimeout(timer);
+      observer.disconnect();
+      resize.disconnect();
+      ring.remove();
+      cover.cancel();
+      source.removeEventListener('load',ready);
+      source.removeEventListener('error',stop);
+      motion.removeEventListener('change',stop);
+    }
+    function ready() {
+      if (started === null || !source.complete) return;
+      if (!source.naturalWidth) return stop();
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        stop();
+        photo.animate([
+          {clipPath:'circle(0% at center)'},
+          {clipPath:'circle(7% at center)',offset:.13},
+          {clipPath:'circle(71% at center)'}
+        ],{duration:1250,easing:'cubic-bezier(.36,.04,.2,1)'});
+      },Math.max(0,550 - (performance.now() - started)));
+    }
+    observer.observe(photo);
+    source.addEventListener('load',ready);
+    source.addEventListener('error',stop);
+    motion.addEventListener('change',stop);
+    if (source.complete && !source.naturalWidth) stop();
+    return stop;
+  }
+
+  document.querySelectorAll('.separator img').forEach(photo => revealPhoto(photo));
+})();
+</script>
 </body></html>

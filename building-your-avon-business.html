@@ -169,71 +169,65 @@ if ('serviceWorker' in navigator) {
 </script>
 <script>
 (() => {
-  function revealPhoto(photo, source = photo) {
+  function revealPhoto(photo, source = photo, preview) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || !motion.addEventListener || !photo.animate || !window.IntersectionObserver ||
-        !window.ResizeObserver || !CSS.supports('clip-path','circle(0% at center)')) return;
-
-    const closed = {clipPath:'circle(0% at center)'};
-    const cover = photo.animate([closed,closed], {duration:1,fill:'both'});
-    const ring = document.createElement('span');
-    ring.setAttribute('aria-hidden','true');
-    ring.style.cssText = 'position:absolute;pointer-events:none;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid #93757542;border-top-color:#865358;z-index:1';
-    const parent = photo.parentElement;
-    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-    parent.append(ring);
-    ring.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:800,iterations:Infinity});
-    function position() {
-      ring.hidden = !photo.offsetWidth || !photo.offsetHeight;
-      ring.style.left = photo.offsetLeft + photo.offsetWidth / 2 - 17 + 'px';
-      ring.style.top = photo.offsetTop + photo.offsetHeight / 2 - 17 + 'px';
-    }
-    const resize = new ResizeObserver(position);
-    resize.observe(photo);
-    resize.observe(parent);
-    position();
-
-    let timer;
-    let started = null;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
-        started = performance.now();
-        ready();
+    if (source.complete || motion.matches || !photo.animate ||
+        !motion.addEventListener || !CSS.supports('clip-path','circle(0% at center)')) return;
+  
+    let observer;
+    let animation;
+    const originalBackground = photo.style.backgroundImage;
+    const originalSize = photo.style.backgroundSize;
+    function finish() {
+      observer?.disconnect();
+      animation?.cancel();
+      if (preview && animation) {
+        photo.style.backgroundImage = originalBackground;
+        photo.style.backgroundSize = originalSize;
       }
-    });
-    function stop() {
-      clearTimeout(timer);
-      observer.disconnect();
-      resize.disconnect();
-      ring.remove();
-      cover.cancel();
-      source.removeEventListener('load',ready);
-      source.removeEventListener('error',stop);
-      motion.removeEventListener('change',stop);
+      source.removeEventListener('load', finish);
+      source.removeEventListener('error', finish);
+      motion.removeEventListener('change', finish);
     }
-    function ready() {
-      if (started === null || !source.complete) return;
-      if (!source.naturalWidth) return stop();
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        stop();
-        photo.animate([
-          {clipPath:'circle(0% at center)'},
-          {clipPath:'circle(7% at center)',offset:.13},
-          {clipPath:'circle(71% at center)'}
-        ],{duration:1250,easing:'cubic-bezier(.36,.04,.2,1)'});
-      },Math.max(0,550 - (performance.now() - started)));
+    function start() {
+      if (source.complete) return finish();
+      if (preview) {
+        const miniature = 'url(data:image/webp;base64,' + preview + ')';
+        if (photo === source) {
+          photo.style.backgroundImage = miniature;
+          photo.style.backgroundSize = '100% 100%';
+        } else {
+          photo.style.backgroundImage = getComputedStyle(photo).backgroundImage + ', ' + miniature;
+        }
+      }
+      // Let the native load event uncover the last corners immediately.
+      animation = photo.animate([
+        {clipPath:'circle(5% at center)'},
+        {clipPath:'circle(44% at center)', offset:0.35},
+        {clipPath:'circle(69% at center)'}
+      ], {duration:3400, easing:'ease-out', fill:'both'});
     }
-    observer.observe(photo);
-    source.addEventListener('load',ready);
-    source.addEventListener('error',stop);
-    motion.addEventListener('change',stop);
-    if (source.complete && !source.naturalWidth) stop();
-    return stop;
+    source.addEventListener('load', finish);
+    source.addEventListener('error', finish);
+    motion.addEventListener('change', finish);
+    if (source.loading === 'lazy' && window.IntersectionObserver) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        source.loading = 'eager';
+        start();
+      });
+      observer.observe(photo);
+    } else {
+      start();
+    }
+    return finish;
   }
 
-  document.querySelectorAll('.separator img').forEach(photo => revealPhoto(photo));
+  const previews = [
+    "UklGRiYEAABXRUJQVlA4IBoEAACQDwCdASpAADAAPpE6lUklo6IhN/xtULASCUAWjPGn7AgOknyh/f2gbINwrTtU1eIzjp70Uzlnt1BkYfTIaowMNcwLNz9FFKAL345SBpU71DX1tXxFoOoX8553Zwq9ywtgyMplcSfhu8CgN+R+Bw8c9mKgYIaDzSnoMkcLCKp5YfO3R2EAAP76vZoj631pb7yc7f8arGQo8qKkLlcuzd+lvE//PvMuLMwVBB34Zd8L/lQCqPkrtjIeFZJQOol2HHh9eL1Ujfdh/keeuAmQQSQh6FwjBq16yJiYpgB02iNoQ703pms2IiSabUKvECs695hUfZnSWcQp7vliQIHcjQmQO183sQqTV2oBgg7+RQ6t00htuAVIRMN5Ic/9OOsrC6KhphcqLc374gqK5SxMHmrQ6kPr2qZz9sTSctCrxwgC/uTIvnC5UvSGUeepv43xI78ciNzdeF0TqLMJ1efjLedUcvm96QhYRb0sSLDrcr0nKaqcfzZO1TCUe7Ymr1Ae3dcpTrXuD8K+pR2695S3jMVmRbUxM5A6L/UW05zrqGYs+e4DUcd5jR6FEtNNjvc6r180kS4bdo6MPQpu7+P0n3rXtTQCMwgzKLAPsrApgNdTD+NmIdE6dMHIJf3U3a5t4lPR/T+bpeNSfeWw8xg1dic0pX/cyYCwlewFXv+/AmzqMmv416X/mRYsNBOouRQ5Xt+BXV5C2CJ1RQlie0HRJoCFt2FFKSCbGYAIHdxod56p7OFt6Tlj9VI+jFde6pVnOw7xJRRrJpqMqk8mQPOPommm7Hv2cDpIz4HmruJGUNbUfzSj268sv+1Ir/1x86rAxpPCnJZq844UbGwbjYUzF6L157nc6pW2jiKzB2Aduzh8c1gc9dfwe0mwV+dHrVlr2tbgLOj16oUoRLRZSqYUWaamAmghjzq9EQTSlqFrF8lzkILvPo2e15ZG4fik2VKn+kdBv+hB+mi0vh7MzaIv3EkWs6yM9vuyb5uouLaA3ukhNYp1nkk9LrdUYnsg9TStAmZ4+Xxq3IS3l3vwcAJH0HGo0hSKQxF09AnzbbTk7GK2c/UrcjGjC30Xb53qzF/AMQFHXU0t9KNeIxzxCf2ZD4iEAdKfhcrapiRcq3thnodAd+7li0oK0fAu4MndpLQUSF3sh1bLjHyW/65C6Cz6fDxKn09FtxuuMtPcB4VffZBctD3FATni6T629cnxuTOaV8kZlV06helRhmCQsMLEt/azKvh7Sz5vWWnKwx3ADq87qdlLGBRIdO4t2ekWWTtAe5IuZXg7bDhCtjs5wT4MYuCteO1nO0vpj2juRF+tcVyJIEE9VIAzYjUUrCCKjkDm69dNUP86X9IHvyvg/eOoiTBHnPLe95pZKUTeSynoh1lhW4bsS1nKVFjuYAA="
+];
+  document.querySelectorAll('.separator img').forEach((photo,index) => revealPhoto(photo,photo,previews[index]));
 })();
 </script>
 </body></html>

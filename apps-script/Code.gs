@@ -2,7 +2,8 @@
 const AVON = Object.freeze({
   spreadsheetId: '1aCU18Hzss3D1j08WII0AJwsi5IKopz59skx8Un4dltc',
   tab: 'Sheet1',
-  origins: ['https://www.prettyus.co.uk', 'https://prettyus.co.uk'],
+  // Retain both former origins during migration so open legacy forms still work.
+  origins: ['https://prettyus.venshare.co.uk', 'https://www.prettyus.co.uk', 'https://prettyus.co.uk'],
   headers: ['Full name', 'Email', 'Street', 'Town', 'Post code', 'Avon items'],
   limits: { FullName: 120, Email: 254, Street: 240, Town: 100, Postcode: 12, AvonItems: 4000 },
   maxDailyOrders: 120,

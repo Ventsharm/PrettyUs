@@ -1,6 +1,6 @@
 # PrettyUs Avon order receiver
 
-Website: `https://www.prettyus.co.uk/submit-avon-order.html`.
+Website: `https://prettyus.venshare.co.uk/submit-avon-order.html`.
 
 The private Apps Script project is **Avon orders**, ID
 `1IWX0dzoqXw2fy1r5oPCp6Lb2h7OZUZ3LjdLLLne4NPvzRvpIF4Ub74Nk`.
@@ -20,6 +20,10 @@ or script-property values to this repository.
 - `doGet` reports readiness only. It never exposes rows or customer details.
 - A new saved script version must be assigned to the existing deployment after
   server-code changes. Saving editor code alone does not update `/exec`.
+- The new website origin is `https://prettyus.venshare.co.uk`. Both former
+  PrettyUs origins remain allowlisted temporarily for already-open forms during
+  the domain transition; remove them from the deployed receiver once no longer
+  required.
 - Google account/OAuth authorisation uses the existing custom Desktop client.
   There are no Firebase changes, new spreadsheets, paid services or external email providers.
 

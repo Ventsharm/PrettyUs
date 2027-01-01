@@ -40,7 +40,7 @@ function receiver(options = {}) {
 function order(overrides = {}) {
   return { parameter: { FullName:'TEST ONLY', Email:'prettyus-test@example.invalid', Street:'TEST STREET', Town:'Hailsham',
     Postcode:'BN27 1AA', AvonItems:'TEST ONLY — NO ORDER', website:'', requestId:'a'.repeat(32),
-    returnOrigin:'https://www.prettyus.co.uk', ...overrides }, postData:{ length:300 } };
+    returnOrigin:'https://prettyus.venshare.co.uk', ...overrides }, postData:{ length:300 } };
 }
 test('owner readiness checks preserve existing sheet and whitespace in headings', () => {
   const r=receiver();r.c.verifyOrderSheet();assert.equal(r.rows.length,0);assert.equal(r.state.ORDER_RECEIVER_ENABLED,'true');
@@ -97,5 +97,15 @@ test('email failures and exhausted quotas preserve saved orders and successful a
     const r=receiver(options); assert.match(r.c.doPost(order()).html,/"status":"saved"/);
     assert.match(r.c.doPost(order()).html,/"status":"saved"/);
     assert.equal(r.rows.length,1); assert.equal(r.emails.length,0);
+  }
+});
+
+test('migration preserves acknowledgement targets for new and already-open legacy forms', () => {
+  for (const origin of ['https://prettyus.venshare.co.uk','https://www.prettyus.co.uk','https://prettyus.co.uk']) {
+    const r=receiver();
+    const result=r.c.doPost(order({returnOrigin:origin}));
+    assert.match(result.html,/"status":"saved"/);
+    assert.ok(result.html.includes(JSON.stringify(origin)));
+    assert.equal(r.rows.length,1);
   }
 });

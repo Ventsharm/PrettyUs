@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prettyus-pwa-v9-venshare-domain';
+const CACHE_NAME = 'prettyus-pwa-v10-venshare-seo';
 const BASE = self.registration.scope;
 const FILES = [
   './', 'index.html', 'about.html', 'contact.html', 'submit-avon-order.html',
